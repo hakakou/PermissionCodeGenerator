@@ -1,0 +1,21 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="EasyTest" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/ExampleEF/">
+    <Project Path="ExampleEF/ExampleEF.Blazor.Server/ExampleEF.Blazor.Server.csproj" />
+    <Project Path="ExampleEF/ExampleEF.Module/ExampleEF.Module.csproj" />
+  </Folder>
+  <Folder Name="/ExampleXPO/">
+    <Project Path="ExampleXPO/ExampleXPO.Blazor.Server/ExampleXPO.Blazor.Server.csproj" />
+    <Project Path="ExampleXPO/ExampleXPO.Module/ExampleXPO.Module.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Readme.md" />
+  </Folder>
+  <Project Path="Haka.Xaf.PermissionCodeGenerator/Haka.Xaf.PermissionCodeGenerator.csproj">
+    <BuildType Solution="EasyTest|*" Project="Release" />
+  </Project>
+</Solution>
