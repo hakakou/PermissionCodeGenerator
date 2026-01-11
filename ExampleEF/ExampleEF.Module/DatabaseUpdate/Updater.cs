@@ -8,6 +8,7 @@ using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl.EF;
 using DevExpress.Persistent.BaseImpl.EF.PermissionPolicy;
 using ExampleEF.Module.BusinessObjects;
+using Haka.Xaf.PermissionCodeGenerator;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExampleEF.Module.DatabaseUpdate
@@ -22,6 +23,18 @@ namespace ExampleEF.Module.DatabaseUpdate
         public override void UpdateDatabaseAfterUpdateSchema()
         {
             base.UpdateDatabaseAfterUpdateSchema();
+
+#if DEBUG
+            // In Release mode, always update permissions. In Debug, only for a new install.
+            if (!ObjectSpace.GetObjectsQuery<PermissionPolicyRole>().Any())
+#endif
+            {
+                new UpdatePermissionsClass().UpdatePermissions(ObjectSpace);
+            }
+
+            var defaultRole = ObjectSpace.FindRole<PermissionPolicyRole>("Default");
+            var adminRole = ObjectSpace.FindRole<PermissionPolicyRole>("Admin");
+
             //string name = "MyName";
             //EntityObject1 theObject = ObjectSpace.FirstOrDefault<EntityObject1>(u => u.Name == name);
             //if(theObject == null) {
@@ -34,10 +47,10 @@ namespace ExampleEF.Module.DatabaseUpdate
             // https://docs.devexpress.com/eXpressAppFramework/119064/data-security-and-safety/security-system/authentication
 #if !RELEASE
             // If a role doesn't exist in the database, create this role
-            var defaultRole = CreateDefaultRole();
-            var adminRole = CreateAdminRole();
-
-            ObjectSpace.CommitChanges(); //This line persists created object(s).
+            // var defaultRole = CreateDefaultRole();
+            // var adminRole = CreateAdminRole();
+            
+            // ObjectSpace.CommitChanges(); //This line persists created object(s).
 
             UserManager userManager = ObjectSpace.ServiceProvider.GetRequiredService<UserManager>();
 

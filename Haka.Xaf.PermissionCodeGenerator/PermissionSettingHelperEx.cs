@@ -65,6 +65,11 @@ namespace Haka.Xaf.PermissionCodeGenerator
             return permissionPolicyNavigationPermissionObject;
         }
 
+        public static ROLE FindRole<ROLE>(this IObjectSpace objectSpace, string name) where ROLE : IPermissionPolicyRole
+        {
+            return objectSpace.FindObject<ROLE>(new BinaryOperator("Name", name));
+        }
+
         public static ROLE EnsureRole<ROLE>(this IObjectSpace objectSpace, string name,
              SecurityPermissionPolicy securityPermissionPolicy, bool isAdministrative) where ROLE : IPermissionPolicyRole
         {

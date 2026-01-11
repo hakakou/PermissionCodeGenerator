@@ -23,7 +23,7 @@ namespace Haka.Xaf.PermissionCodeGenerator
             {
                 SelectionDependencyType = SelectionDependencyType.Independent,
                 Caption = "Permission Generator",
-                ImageName = "CSharp",
+                ImageName = "ModelEditor_GenerateContent",
             };
             actionCodeGenerator.Execute += Action_CodeGenerator;
 
