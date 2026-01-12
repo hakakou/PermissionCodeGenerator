@@ -10,13 +10,21 @@ using DevExpress.ExpressApp.Security;
 using DevExpress.ExpressApp.SystemModule;
 using DevExpress.Persistent.Base;
 
-namespace Haka.Xaf.PermissionCodeGenerator
+namespace Hakakou.Xaf.PermissionCodeGenerator
 {
+    /// <summary>
+    /// Controller that provides actions for generating and applying permission code in the XAF Role list view.
+    /// Adds "Permission Generator" and "Permission Apply" toolbar buttons for administrators.
+    /// </summary>
     public class PermissionCodeGeneratorController : ObjectViewController<ListView, IPermissionPolicyRole>
     {
         private readonly SimpleAction actionCodeGenerator;
         private readonly SimpleAction actionApply;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PermissionCodeGeneratorController"/> class.
+        /// Creates the "Permission Generator" and "Permission Apply" actions.
+        /// </summary>
         public PermissionCodeGeneratorController()
         {
             actionCodeGenerator = new SimpleAction(this, "PermissionCodeGeneratorCreateAction", PredefinedCategory.View)
@@ -51,13 +59,13 @@ namespace Haka.Xaf.PermissionCodeGenerator
             var componentType = Application.Modules
                 .Select(q => q.GetType().Assembly)
                 .SelectMany(a => a.GetTypes())
-                .Where(q => !q.IsInterface && typeof(IUpdatePermissions).IsAssignableFrom(q))
+                .Where(q => !q.IsInterface && typeof(Xaf.PermissionCodeGenerator.IUpdatePermissions).IsAssignableFrom(q))
                 .FirstOrDefault();
 
             if (componentType == null)
                 throw new Exception("Cannot find type IUpdatePermissions");
 
-            var updater = componentType.GetConstructor(Type.EmptyTypes).Invoke(new object[0]) as IUpdatePermissions;
+            var updater = componentType.GetConstructor(Type.EmptyTypes).Invoke(new object[0]) as Xaf.PermissionCodeGenerator.IUpdatePermissions;
 
             var os = Application.CreateObjectSpace();
             updater.UpdatePermissions(os);
@@ -67,8 +75,8 @@ namespace Haka.Xaf.PermissionCodeGenerator
             var warnings = CheckAllNavigationPermissions(os, Application).ToList();
             if (warnings.Any())
             {
-                var paramObjectSpace = Application.CreateObjectSpace(typeof(CodeResultWindowParameters));
-                var param = paramObjectSpace.CreateObject<CodeResultWindowParameters>();
+                var paramObjectSpace = Application.CreateObjectSpace(typeof(Xaf.PermissionCodeGenerator.CodeResultWindowParameters));
+                var param = paramObjectSpace.CreateObject<Xaf.PermissionCodeGenerator.CodeResultWindowParameters>();
                 param.Code = string.Join(Environment.NewLine, warnings);
                 paramObjectSpace.CommitChanges();
 
@@ -85,6 +93,12 @@ namespace Haka.Xaf.PermissionCodeGenerator
             }
         }
 
+        /// <summary>
+        /// Validates all navigation permissions in the system against the application's navigation model.
+        /// </summary>
+        /// <param name="objectSpace">The object space to query navigation permissions from.</param>
+        /// <param name="application">The XAF application instance containing the navigation model.</param>
+        /// <returns>An enumerable of warning messages for invalid navigation item paths.</returns>
         public static IEnumerable<string> CheckAllNavigationPermissions(IObjectSpace objectSpace, XafApplication application)
         {
             // https://supportcenter.devexpress.com/ticket/details/t1041984/from-module-updater-how-to-check-if-a-path-passed-to-addnavigationpermission-is-actually/
@@ -108,11 +122,11 @@ namespace Haka.Xaf.PermissionCodeGenerator
         private void Action_CodeGenerator(object sender, SimpleActionExecuteEventArgs e)
         {
             var os = Application.CreateObjectSpace(typeof(IPermissionPolicyRole));
-            var generator = new PermissionCodeGenerator(os, Application);
+            var generator = new Xaf.PermissionCodeGenerator.PermissionCodeGenerator(os, Application);
             generator.Execute();
 
-            var paramObjectSpace = Application.CreateObjectSpace(typeof(CodeResultWindowParameters));
-            var param = paramObjectSpace.CreateObject<CodeResultWindowParameters>();
+            var paramObjectSpace = Application.CreateObjectSpace(typeof(Xaf.PermissionCodeGenerator.CodeResultWindowParameters));
+            var param = paramObjectSpace.CreateObject<Xaf.PermissionCodeGenerator.CodeResultWindowParameters>();
             param.Code = string.Join(Environment.NewLine, generator.Output);
             paramObjectSpace.CommitChanges();
 
@@ -128,14 +142,28 @@ namespace Haka.Xaf.PermissionCodeGenerator
         }
     }
 
+    /// <summary>
+    /// Interface for classes that can update permissions in an XAF application.
+    /// Implement this interface in your generated <c>UpdatePermissionsClass</c>.
+    /// </summary>
     public interface IUpdatePermissions
     {
+        /// <summary>
+        /// Updates all permissions using the provided object space.
+        /// </summary>
+        /// <param name="ObjectSpace">The object space to use for creating and updating permission objects.</param>
         void UpdatePermissions(IObjectSpace ObjectSpace);
     }
 
+    /// <summary>
+    /// Domain component used to display generated code in a modal dialog.
+    /// </summary>
     [DomainComponent]
     public class CodeResultWindowParameters
     {
+        /// <summary>
+        /// Gets or sets the generated code to display.
+        /// </summary>
         [ModelDefault("RowCount", "30")]
         [ToolTip("Copy & paste this code")]
         public string Code { get; set; }

@@ -12,7 +12,7 @@ using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl;
 using DevExpress.Persistent.BaseImpl.PermissionPolicy;
 using DevExpress.Xpo;
-using Haka.Xaf.PermissionCodeGenerator;
+using Hakakou.Xaf.PermissionCodeGenerator;
 using System.ComponentModel;
 
 namespace ExampleXPO.Module
@@ -31,7 +31,7 @@ namespace ExampleXPO.Module
             RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.Security.SecurityModule));
             RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.ConditionalAppearance.ConditionalAppearanceModule));
             RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.Validation.ValidationModule));
-            RequiredModuleTypes.Add(typeof(PermissionCodeGeneratorModule));
+            RequiredModuleTypes.Add(typeof(Hakakou.Xaf.PermissionCodeGenerator.PermissionCodeGeneratorModule));
         }
         public override IEnumerable<ModuleUpdater> GetModuleUpdaters(IObjectSpace objectSpace, Version versionFromDB)
         {

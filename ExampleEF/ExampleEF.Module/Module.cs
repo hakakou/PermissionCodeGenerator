@@ -9,7 +9,7 @@ using DevExpress.ExpressApp.Model.DomainLogics;
 using DevExpress.ExpressApp.Model.NodeGenerators;
 using DevExpress.ExpressApp.Updating;
 using DevExpress.Persistent.Base;
-using Haka.Xaf.PermissionCodeGenerator;
+using Hakakou.Xaf.PermissionCodeGenerator;
 
 namespace ExampleEF.Module
 {

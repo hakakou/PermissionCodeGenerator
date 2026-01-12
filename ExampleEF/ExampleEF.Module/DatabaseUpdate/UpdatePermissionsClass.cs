@@ -6,7 +6,7 @@ using DevExpress.Data.Filtering;
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Security;
 using DevExpress.Persistent.Base;
-using Haka.Xaf.PermissionCodeGenerator;
+using Hakakou.Xaf.PermissionCodeGenerator;
 
 #pragma warning disable IDE0079 // Remove unnecessary suppression
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
@@ -14,7 +14,7 @@ using Haka.Xaf.PermissionCodeGenerator;
 #pragma warning disable CS0168 // Variable is declared but never used
 #pragma warning disable CA2263 // Prefer generic overload when type is known
 
-public partial class UpdatePermissionsClass : IUpdatePermissions
+public partial class UpdatePermissionsClass : Hakakou.Xaf.PermissionCodeGenerator.IUpdatePermissions
 {
     partial void BeforeUpdate(IObjectSpace os);
     partial void AfterUpdate(IObjectSpace os);
@@ -59,6 +59,9 @@ public partial class UpdatePermissionsClass : IUpdatePermissions
             tp = role.AddTypePermission(typeof(DevExpress.Persistent.BaseImpl.EF.PermissionPolicy.PermissionPolicyRole), "Read", SecurityPermissionState.Deny);
             // Navigation permissions
             role.AddNavigationPermission(@"Application/NavigationItems/Items/Default/Items/MyDetails", SecurityPermissionState.Allow);
+            role.AddNavigationPermission(@"Application/NavigationItems/Items/Default/Items/PermissionPolicyRole_ListView", SecurityPermissionState.Deny);
+            // Action permissions
+            role.AddActionPermission(@"CloseAllTabsAction");
             os.CommitChanges();
         }
         #endregion

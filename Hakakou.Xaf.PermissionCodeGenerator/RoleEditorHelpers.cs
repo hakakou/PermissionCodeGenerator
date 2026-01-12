@@ -8,21 +8,35 @@ using DevExpress.ExpressApp.Utils;
 using DevExpress.Persistent.Base;
 using DevExpress.Persistent.Base.Security;
 
-namespace Haka.Xaf.PermissionCodeGenerator
+namespace Hakakou.Xaf.PermissionCodeGenerator
 {
+    /// <summary>
+    /// Provides helper methods for enhancing the XAF Role editor with additional functionality.
+    /// </summary>
     public static class RoleEditorHelpers
     {
         /// <summary>
-        /// Run in override CustomizeTypesInfo of commmon module, like this:
-        /// <code>RoleEditorHelpers.ExpandPermissionPolicyTypePermissionObject(typesInfo);</code>
+        /// Expands the <see cref="IPermissionPolicyTypePermissionObject"/> type info to include
+        /// summary properties for member and object permissions.
+        /// Call this method in the <c>CustomizeTypesInfo</c> override of your common module.
         /// </summary>
+        /// <param name="typesInfo">The types info collection to customize.</param>
+        /// <example>
+        /// <code>
+        /// public override void CustomizeTypesInfo(ITypesInfo typesInfo)
+        /// {
+        ///     base.CustomizeTypesInfo(typesInfo);
+        ///     RoleEditorHelpers.ExpandPermissionPolicyTypePermissionObject(typesInfo);
+        /// }
+        /// </code>
+        /// </example>
         public static void ExpandPermissionPolicyTypePermissionObject(ITypesInfo typesInfo)
         {
             // new code
             ITypeInfo typePermissionObjectTypeInfo = typesInfo.FindTypeInfo(typeof(IPermissionPolicyTypePermissionObject));
             XafMemberInfo targetTypeMemberInfo = (XafMemberInfo)typePermissionObjectTypeInfo.FindMember("TargetType");
             targetTypeMemberInfo.RemoveAttributes<TypeConverterAttribute>();
-            TypeConverterAttribute attribute = new TypeConverterAttribute(typeof(CustomSecurityTargetTypeConverter));
+            TypeConverterAttribute attribute = new TypeConverterAttribute(typeof(Xaf.PermissionCodeGenerator.CustomSecurityTargetTypeConverter));
             targetTypeMemberInfo.AddAttribute(attribute);
 
             var ti = typePermissionObjectTypeInfo as DevExpress.ExpressApp.DC.TypeInfo;
@@ -57,6 +71,13 @@ namespace Haka.Xaf.PermissionCodeGenerator
             return found.Select(q => q.Type).ToList();
         }
 
+        /// <summary>
+        /// Retrieves all objects implementing the specified interface from the object space.
+        /// Handles cases where multiple implementations exist by selecting the most derived types.
+        /// </summary>
+        /// <typeparam name="T">The interface type to search for implementations.</typeparam>
+        /// <param name="os">The object space to query.</param>
+        /// <returns>An enumerable of all objects implementing the specified interface.</returns>
         public static IEnumerable<T> GetObjectsInt<T>(this IObjectSpace os)
         {
             foreach (var imp in FindImplementations<T>(os))
@@ -67,8 +88,17 @@ namespace Haka.Xaf.PermissionCodeGenerator
         }
     }
 
+    /// <summary>
+    /// Custom type converter for security target types that displays both the class name and its caption.
+    /// Format: "ClassName (DisplayName)"
+    /// </summary>
     public class CustomSecurityTargetTypeConverter : SecurityTargetTypeConverter
     {
+        /// <summary>
+        /// Gets the class caption for display, combining the short class name with its localized caption.
+        /// </summary>
+        /// <param name="fullName">The full name of the class.</param>
+        /// <returns>A formatted string showing "ClassName (DisplayCaption)".</returns>
         protected override string GetClassCaption(string fullName)
         {
             int i = fullName.LastIndexOf(".");

@@ -7,31 +7,47 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
-// HKTAG: Custom aggregate functions
-
-namespace Haka.Xaf.PermissionCodeGenerator
+namespace Hakakou.Xaf.PermissionCodeGenerator
 {
     /// <summary>
-    /// Register in constructor of common module, like this:
-    /// <code>PermissionsCustomAggregate.Register();</code>
+    /// Custom aggregate function that summarizes permissions for display in XAF list views.
+    /// Register in the constructor of your common module using <c>PermissionsCustomAggregate.Register();</c>
     /// </summary>
+    /// <example>
+    /// <code>
+    /// public YourModule()
+    /// {
+    ///     PermissionsCustomAggregate.Register();
+    /// }
+    /// </code>
+    /// </example>
     public class PermissionsCustomAggregate : ICustomAggregate, ICustomAggregateQueryable
     {
         // https://docs.devexpress.com/XPO/401341/examples/how-to-implement-and-use-custom-aggregate-functions
         // https://github.com/DevExpress-Examples/XPO_how-to-implement-custom-aggregates
 
-        private static readonly PermissionsCustomAggregate instance = new PermissionsCustomAggregate();
+        private static readonly Xaf.PermissionCodeGenerator.PermissionsCustomAggregate instance = new Xaf.PermissionCodeGenerator.PermissionsCustomAggregate();
 
+        /// <summary>
+        /// Registers the custom aggregate function with the criteria operator system.
+        /// Call this method once during application startup.
+        /// </summary>
         public static void Register()
         {
             CriteriaOperator.RegisterCustomAggregate(instance);
         }
 
+        /// <summary>
+        /// Unregisters the custom aggregate function from the criteria operator system.
+        /// </summary>
         public static void Unregister()
         {
             CriteriaOperator.UnregisterCustomAggregate(instance);
         }
 
+        /// <summary>
+        /// Gets the name of the custom aggregate function.
+        /// </summary>
         public string Name
         { get { return nameof(Permissions); } }
 
@@ -72,9 +88,18 @@ namespace Haka.Xaf.PermissionCodeGenerator
 
         MethodInfo ICustomAggregateQueryable.GetMethodInfo()
         {
-            return typeof(PermissionsCustomAggregate).GetMethod(Name);
+            return typeof(Xaf.PermissionCodeGenerator.PermissionsCustomAggregate).GetMethod(Name);
         }
 
+        /// <summary>
+        /// Placeholder method for the Permissions aggregate function.
+        /// This method should not be called directly; it is used by the expression system.
+        /// </summary>
+        /// <typeparam name="T">The type of items in the collection.</typeparam>
+        /// <param name="collection">The collection to aggregate.</param>
+        /// <param name="arg">The expression to evaluate for each item.</param>
+        /// <returns>This method always throws an exception if called directly.</returns>
+        /// <exception cref="InvalidOperationException">Always thrown if this method is called explicitly.</exception>
         public static object Permissions<T>(IEnumerable<T> collection, Expression<Func<T, object>> arg)
         {
             throw new InvalidOperationException("This method should not be called explicitly.");

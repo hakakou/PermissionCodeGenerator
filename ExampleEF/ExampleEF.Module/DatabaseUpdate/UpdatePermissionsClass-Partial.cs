@@ -1,4 +1,8 @@
 ﻿using DevExpress.ExpressApp;
+using ExampleEF.Module.BusinessObjects;
+using Hakakou.Xaf.PermissionCodeGenerator;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 public partial class UpdatePermissionsClass
 {
@@ -6,11 +10,12 @@ public partial class UpdatePermissionsClass
 
     partial void BeforeUpdate(IObjectSpace os)
     {
-        DevExpress.Xpo.XpoDefault.GuidGenerationMode = DevExpress.Xpo.GuidGenerationMode.UuidCreateSequential;
     }
 
     partial void AfterUpdate(IObjectSpace os)
     {
-        DevExpress.Xpo.XpoDefault.GuidGenerationMode = orgGuidMode;
+        var db = os.ServiceProvider.GetService<ExampleEFEFCoreDbContext>();
+        PermissionSettingHelpers.PurgeDeletedPermissionRecords(q =>
+            db.Database.ExecuteSqlRaw(q));
     }
 }

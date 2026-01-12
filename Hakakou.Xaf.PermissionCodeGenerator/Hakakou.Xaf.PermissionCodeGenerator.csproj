@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFrameworks>net8.0</TargetFrameworks>
+		<PackageId>Hakakou.Xaf.PermissionCodeGenerator</PackageId>
+		<Version>1.25.0</Version>
+		<Copyright>Copyright © Harry Kakoulidis 2025-26</Copyright>
+		<Authors>Harry Kakoulidis</Authors>
+		<Description>Generates C# code for code-first DevExpress XAF security permissions, roles, and related objects making it easy to migrate permissions between environments and maintain them in source control.</Description>
+		<Product>Hakakou.Xaf.PermissionCodeGenerator v$(Version)</Product>
+		<PackageVersion>$(Version)</PackageVersion>
+		
+		<!-- Package metadata -->
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/hakakou/PermissionCodeGenerator</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/hakakou/PermissionCodeGenerator</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>devexpress;xaf;security;permissions;roles;code-generator;xpo;ef-core;blazor;winforms</PackageTags>
+		<PackageReadmeFile>Readme.md</PackageReadmeFile>
+		<PackageReleaseNotes>See https://github.com/hakakou/PermissionCodeGenerator/releases for release notes.</PackageReleaseNotes>
+		
+		<!-- Additional package settings -->
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	</PropertyGroup>
+	
+	<ItemGroup>
+		<None Include="..\Readme.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+	
+	<ItemGroup>
+		<PackageReference Include="DevExpress.ExpressApp.Security" Version="25.2.3" />
+	</ItemGroup>
+</Project>

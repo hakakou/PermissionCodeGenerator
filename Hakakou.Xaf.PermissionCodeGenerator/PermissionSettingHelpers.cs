@@ -6,10 +6,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Haka.Xaf.PermissionCodeGenerator
+namespace Hakakou.Xaf.PermissionCodeGenerator
 {
-    public static class PermissionSettingHelperEx
+    /// <summary>
+    /// Provides extension methods for managing XAF security permissions, roles, and related operations.
+    /// </summary>
+    public static class PermissionSettingHelpers
     {
+        /// <summary>
+        /// Deletes all permissions (type, navigation, and action permissions) associated with a role.
+        /// </summary>
+        /// <param name="role">The role whose permissions should be deleted.</param>
+        /// <param name="os">The object space used to delete the permission objects.</param>
         public static void DeleteAllPermissions(this IPermissionPolicyRole role, IObjectSpace os)
         {
             foreach (var obj in os.GetObjectsInt<IPermissionPolicyTypePermissionObject>()
@@ -25,6 +33,11 @@ namespace Haka.Xaf.PermissionCodeGenerator
                 os.Delete(obj);
         }
 
+        /// <summary>
+        /// Generates a summary string for object permissions, showing the criteria and permission states.
+        /// </summary>
+        /// <param name="p">The object permission to summarize.</param>
+        /// <returns>A string representation of the permission (e.g., "criteria (R/W/D)").</returns>
         public static string ObjectPermissionsSummary(this IPermissionPolicyObjectPermissionsObject p)
         {
             var str = p.Criteria;
@@ -42,6 +55,11 @@ namespace Haka.Xaf.PermissionCodeGenerator
             return str;
         }
 
+        /// <summary>
+        /// Generates a summary string for member permissions, showing the members, criteria, and permission states.
+        /// </summary>
+        /// <param name="p">The member permission to summarize.</param>
+        /// <returns>A string representation of the permission (e.g., "MemberName when [criteria] (R/W)").</returns>
         public static string MemberPermissionsSummary(this IPermissionPolicyMemberPermissionsObject p)
         {
             var str = p.Members;
@@ -58,6 +76,14 @@ namespace Haka.Xaf.PermissionCodeGenerator
             return str;
         }
 
+        /// <summary>
+        /// Adds a navigation permission to a role with validation against the application's navigation model.
+        /// </summary>
+        /// <param name="role">The role to add the navigation permission to.</param>
+        /// <param name="itemPath">The navigation item path.</param>
+        /// <param name="state">The permission state (Allow, Deny, or null).</param>
+        /// <param name="application">The XAF application instance for validation.</param>
+        /// <returns>The created navigation permission object.</returns>
         public static IPermissionPolicyNavigationPermissionObject AddNavigationPermissionCheck(this IPermissionPolicyRole role, string itemPath, SecurityPermissionState? state, XafApplication application)
         {
             IPermissionPolicyNavigationPermissionObject permissionPolicyNavigationPermissionObject = role.EnsureNavigationPermission(itemPath);
@@ -65,11 +91,28 @@ namespace Haka.Xaf.PermissionCodeGenerator
             return permissionPolicyNavigationPermissionObject;
         }
 
+        /// <summary>
+        /// Finds a role by its name.
+        /// </summary>
+        /// <typeparam name="ROLE">The role type implementing <see cref="IPermissionPolicyRole"/>.</typeparam>
+        /// <param name="objectSpace">The object space to search in.</param>
+        /// <param name="name">The name of the role to find.</param>
+        /// <returns>The role if found; otherwise, the default value for the type.</returns>
         public static ROLE FindRole<ROLE>(this IObjectSpace objectSpace, string name) where ROLE : IPermissionPolicyRole
         {
             return objectSpace.FindObject<ROLE>(new BinaryOperator("Name", name));
         }
 
+        /// <summary>
+        /// Finds an existing role by name or creates a new one if it doesn't exist.
+        /// Updates the role's administrative status and permission policy.
+        /// </summary>
+        /// <typeparam name="ROLE">The role type implementing <see cref="IPermissionPolicyRole"/>.</typeparam>
+        /// <param name="objectSpace">The object space to use.</param>
+        /// <param name="name">The name of the role.</param>
+        /// <param name="securityPermissionPolicy">The security permission policy to apply.</param>
+        /// <param name="isAdministrative">Whether the role is administrative.</param>
+        /// <returns>The existing or newly created role.</returns>
         public static ROLE EnsureRole<ROLE>(this IObjectSpace objectSpace, string name,
              SecurityPermissionPolicy securityPermissionPolicy, bool isAdministrative) where ROLE : IPermissionPolicyRole
         {
@@ -86,6 +129,16 @@ namespace Haka.Xaf.PermissionCodeGenerator
             return role;
         }
 
+        /// <summary>
+        /// Ensures a member permission exists for the specified type permission.
+        /// If a matching permission already exists, it returns the existing one; otherwise, creates a new one.
+        /// </summary>
+        /// <param name="typePermission">The type permission to add the member permission to.</param>
+        /// <param name="operations">The operations (Read, Write) separated by semicolons.</param>
+        /// <param name="members">The member names.</param>
+        /// <param name="criteria">The criteria expression for the permission.</param>
+        /// <param name="State">The permission state.</param>
+        /// <returns>The existing or newly created member permissions.</returns>
         public static IEnumerable<IPermissionPolicyMemberPermissionsObject> EnsureMemberPermission(
             this IPermissionPolicyTypePermissionObject typePermission,
             string operations, string members, string criteria, SecurityPermissionState? State)
@@ -122,5 +175,29 @@ namespace Haka.Xaf.PermissionCodeGenerator
                 return testMembers;
             }
         }
+
+        public static void PurgeDeletedPermissionRecords(Action<string> executeNonQuery,
+            string schemaPrefix = null)
+        {
+            var tableNames = new[]
+            {
+                "PermissionPolicyActionPermissionObject",
+                "PermissionPolicyMemberPermissionsObject",
+                "PermissionPolicyNavigationPermissionObject",
+                "PermissionPolicyObjectPermissionsObject",
+                "PermissionPolicyRoleBase",
+                "PermissionPolicyTypePermissionObject"
+            };
+
+            foreach (var tableName in tableNames)
+            {
+                var fullTableName = string.IsNullOrEmpty(schemaPrefix)
+                    ? tableName
+                    : $"{schemaPrefix}.{tableName}";
+                var sql = $"DELETE FROM {fullTableName} WHERE GCRecord = '1'";
+                executeNonQuery(sql);
+            }
+        }
+
     }
 }

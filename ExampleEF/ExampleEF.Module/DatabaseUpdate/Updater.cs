@@ -8,7 +8,7 @@ using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl.EF;
 using DevExpress.Persistent.BaseImpl.EF.PermissionPolicy;
 using ExampleEF.Module.BusinessObjects;
-using Haka.Xaf.PermissionCodeGenerator;
+using Hakakou.Xaf.PermissionCodeGenerator;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExampleEF.Module.DatabaseUpdate

@@ -1,52 +1,89 @@
-Permission Code Generator
-ExpressApp Framework XAF Module 
+# PermissionCodeGenerator for DevExpress ExpressApp Applications
 
-What this does...
+[![NuGet](https://img.shields.io/nuget/v/Hakakou.Xaf.PermissionCodeGenerator.svg)](https://www.nuget.org/packages/Hakakou.Xaf.PermissionCodeGenerator)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+A XAF Framework module that generates C# code from your security permissions, roles, and related objects. This enables a **code-first approach** to managing XAF security, making it easy to migrate permissions between environments and maintain them in source control.
 
-Use Case: You are developing an XAF application and you want to be able to define roles and permissions using the standard XAF Role editor UI, and then generate C# code that represents those roles and permissions. This code can then be included in your code base, allowing you to recreate the same roles and permissions on new debug instances, or  other instances of your application (like on the production system) or for unit testing purposes.
+## Use Case
 
-Features:
-  Code first approach to defining roles and permissions. Roles Object Permissions, Type Permissions, ,Navigation Permissions, Action Permissions are all supported.
+You are developing an XAF application and you want to be able to define roles and permissions using the standard XAF Role editor UI, and then generate C# code that represents those roles and permissions. This code can then be included in your code base, allowing you to:
 
-How to use:
+- **Recreate permissions on new debug instances** - Useful when you frequently delete and recreate your development database
+- **Deploy to production** - Apply the same roles and permissions to production or staging environments
+- **Unit testing** - Create consistent permission setups for automated tests
+- **Version control** - Track permission changes using standard source control diff tools
+- **Copy between instances** - After fine-tuning permissions on a production instance, export the changes back to the code base.
 
-1) Instal
-- Add the NuGet package `Haka.Xaf.PermissionCodeGenerator` to your XAF.Module project.
-- In your XAF.Module project, add the following in the Module.cs file:
+## Features
 
-```csharp
-using Haka.Xaf.PermissionCodeGenerator;
+- **Full Permission Support** - Generates code for Type Permissions, Object Permissions, Member Permissions, Navigation Permissions, and Denied Action Permissions
+- **Export & Apply** - Export permissions from role UI to code, then apply code-defined permissions to any environment (replaces existing permissions)
+- **Version Control Friendly** - Track permission changes using standard source control diff tools
+- **Multi-Platform** - Supports both EF Core and XPO database providers
+- **UI Framework Agnostic** - Works with both Blazor and Desktop XAF applications
 
-public sealed class DashboardModule : ModuleBase
-{
-    public DashboardModule()
-    {
-        ...
-        RequiredModuleTypes.Add(typeof(PermissionCodeGeneratorModule));
-    }
-}    
+## Installation
+
+Install the NuGet package:
+
+```shell
+dotnet add package Hakakou.Xaf.PermissionCodeGenerator
 ```
 
-2) Run your project and login as an Administrator (must have the property `Is Administrative` set). You should see two new buttons on the toolbar: "Permission Generator" and "Permission Apply".
+Or via Package Manager Console:
 
-3) If needed, add/edit/delete roles based on your business requirements.
+```shell
+Install-Package Hakakou.Xaf.PermissionCodeGenerator
+```
 
-4) Click the button "Permission Generator". This will open a view with generated c# code that represent all the roles and their permissions. Select all and copy the code to clipboard.
+## Quick Start
 
-5) Create a file named `UpdatePermissionsClass.cs` in the `DatabaseUpdate` folder for your XAF.Module project (this is needed only if you don't have it yet).
+### 1. Register the Module
 
-6) Paste the copied code into the `UpdatePermissionsClass.cs` file replacing all it's contents. If the editor does not format it automatically when pasting, you can format the code using Edit -> Advanced -> Format Document.
-
-## Rewriting permissions on a different instance/database
-
-Now the declared roles, object & type permissions and actions are part of the code base. You can do the following when deploying to another instance:
-
-- Update the Roles manually. On the new instance login as Administrator, go to the Role page and click the button "Permission Apply". 
-- You can also have the permissions updated automatically during the database update process. To do this, in the `DatabaseUpdate/Updater.cs` file, add the following:
+Add the module to your XAF Module project's `Module.cs` file:
 
 ```csharp
-using Haka.Xaf.PermissionCodeGenerator;
+using Hakakou.Xaf.PermissionCodeGenerator;
+
+public sealed class YourApplicationModule : ModuleBase
+{
+    public YourApplicationModule()
+    {
+        // ... existing code ...
+        RequiredModuleTypes.Add(typeof(PermissionCodeGeneratorModule));
+    }
+}
+```
+
+### 2. Generate Permission Code
+
+1. Run your application and login as an **Administrator** (user must have `IsAdministrative` set to `true`)
+2. You'll see two new toolbar buttons: **"Permission Generator"** and **"Permission Apply"**
+3. Configure your roles and permissions using the standard XAF Role editor UI
+4. Click **"Permission Generator"** to open a view with the generated C# code
+5. Copy the generated code
+
+### 3. Add to Your Project
+
+1. Create a file named `UpdatePermissionsClass.cs` in your `DatabaseUpdate` folder
+2. Paste the generated code into the file
+3. Commit to source control
+
+## Usage
+
+### Applying Permissions to a New Environment
+
+#### Option 1: Manual Application
+
+Login as Administrator on the target environment and click the **"Permission Apply"** button.
+
+#### Option 2: Automatic Application During Database Update
+
+Add the following to your `DatabaseUpdate/Updater.cs` file:
+
+```csharp
+using Hakakou.Xaf.PermissionCodeGenerator;
 
 public override void UpdateDatabaseAfterUpdateSchema()
 {
@@ -75,41 +112,80 @@ public override void UpdateDatabaseAfterUpdateSchema()
 }
 ```
 
-About the code above: In DEBUG mode, the permissions are updated only if there are no roles in the database, on a first-time database initialization. This is useful if you often delete the database while developing,
-or create temporary databases during unit testing.
+> **Note:** In `DEBUG` mode, permissions are only updated if there are no roles in the database. This is useful if you often delete the database while developing, or create temporary databases during unit testing. In `RELEASE` mode, permissions are always updated.
 
-In RELEASE mode, the permissions are always updated.
+### Syncing Production Changes Back to Code
 
-## Using version control for the roles and permissions
+As an administrator on a deployed instance or production system, you might modify roles and permissions to quickly address a business need. Later, you might want to bring those changes back into your code base:
 
-The generated code is basically a code first recration of all the roles, object and type permissions and allows actions and navigations. This makes it easy to use source code comparison tools to see what changed between versions of your application.
+1. Login as Administrator
+2. Click **"Permission Generator"**
+3. Copy the generated code
+4. Replace the contents of your `UpdatePermissionsClass.cs` file
+5. Commit the changes to source control
 
-## Scenario: Fine tuning permissions on a deployed instance and bringing them back to the code base
+This way, you can synchronize your code base with the changes made on the deployed instance.
 
-As an administrator on a deployed instance or production system, you might modify roles and permissions to quickly address a business need. Later, you might want to bring those changes back into your code base. To do this, on the deployed instance click the "Permission Generator" button, copy the generated code and paste it back into your `UpdatePermissionsClass.cs` file, replacing the existing code. This way, you can synchronize your code base with the changes made on the deployed instance.
+### Advanced: Custom Pre/Post Processing
 
-## Advanced scenario: Including custom code before and after the update
-
-If you want to include custom code before or after the permission update, you can implement the partial methods in `UpdatePermissionsClass.cs` file, `BeforeUpdate` and `AfterUpdate` methods. Example:
+Implement partial methods to add custom logic before or after the permission update:
 
 ```csharp
 public partial class UpdatePermissionsClass
 {
-    DevExpress.Xpo.GuidGenerationMode orgGuidMode = DevExpress.Xpo.XpoDefault.GuidGenerationMode;
-
     partial void BeforeUpdate(IObjectSpace os)
     {
-        DevExpress.Xpo.XpoDefault.GuidGenerationMode = DevExpress.Xpo.GuidGenerationMode.UuidCreateSequential;
+        // Custom logic before permissions are applied
     }
 
     partial void AfterUpdate(IObjectSpace os)
     {
-        DevExpress.Xpo.XpoDefault.GuidGenerationMode = orgGuidMode;
+        // Custom logic after permissions are applied
+        // For example, purge deleted permission records
+        var db = os.ServiceProvider.GetService<ExampleEFEFCoreDbContext>();
+        PermissionSettingHelpers.PurgeDeletedPermissionRecords(q =>
+            db.Database.ExecuteSqlRaw(q));
     }
 }
 ```
 
+## API Reference
 
-Compatibility: the module supports both EF Core and XPO database providers, and both Blazor and WinForms XAF applications.
+### Extension Methods
 
-License: MIT License
+| Method | Description |
+|--------|-------------|
+| `EnsureRole<TRole>()` | Finds or creates a role with the specified name and settings |
+| `FindRole<TRole>()` | Finds a role by name |
+| `DeleteAllPermissions()` | Removes all permissions from a role |
+| `AddNavigationPermissionCheck()` | Adds navigation permission with validation |
+| `EnsureMemberPermission()` | Ensures a member permission exists |
+
+## Requirements
+
+- DevExpress XAF 25.2 or later
+- .NET 8.0 or later
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Author
+
+**Harry Kakoulidis**
+
+## Links
+
+- [NuGet Package](https://www.nuget.org/packages/Hakakou.Xaf.PermissionCodeGenerator)
+- [GitHub Repository](https://github.com/hakakou/PermissionCodeGenerator)
+- [Report Issues](https://github.com/hakakou/PermissionCodeGenerator/issues)

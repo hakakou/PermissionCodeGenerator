@@ -15,7 +15,7 @@
   <Folder Name="/Solution Items/">
     <File Path="Readme.md" />
   </Folder>
-  <Project Path="Haka.Xaf.PermissionCodeGenerator/Haka.Xaf.PermissionCodeGenerator.csproj">
+  <Project Path="Hakakou.Xaf.PermissionCodeGenerator/Hakakou.Xaf.PermissionCodeGenerator.csproj">
     <BuildType Solution="EasyTest|*" Project="Release" />
   </Project>
 </Solution>

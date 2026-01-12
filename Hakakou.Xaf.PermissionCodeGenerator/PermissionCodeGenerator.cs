@@ -5,18 +5,34 @@ using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Security;
 using DevExpress.Persistent.Base;
 
-
-namespace Haka.Xaf.PermissionCodeGenerator
+namespace Hakakou.Xaf.PermissionCodeGenerator
 {
+    /// <summary>
+    /// Generates C# code that recreates XAF security permissions, roles, and related objects.
+    /// The generated code can be used to migrate permissions between environments or maintain them in source control.
+    /// </summary>
     public class PermissionCodeGenerator
     {
+        /// <summary>
+        /// Gets the output lines of generated C# code.
+        /// </summary>
         public readonly List<string> Output = new List<string>();
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PermissionCodeGenerator"/> class.
+        /// </summary>
+        /// <param name="os">The object space used to retrieve permission objects.</param>
+        /// <param name="application">The XAF application instance.</param>
         public PermissionCodeGenerator(IObjectSpace os, XafApplication application)
         {
             this.application = application;
             this.os = os;
         }
 
+        /// <summary>
+        /// Executes the code generation process. After execution, the <see cref="Output"/> property
+        /// contains the generated C# code lines that can be used to recreate all roles and permissions.
+        /// </summary>
         public void Execute()
         {
             // Code that will delete all old permissions and recreate new.
@@ -29,7 +45,7 @@ namespace Haka.Xaf.PermissionCodeGenerator
             Output.Add("using DevExpress.ExpressApp;");
             Output.Add("using DevExpress.ExpressApp.Security;");
             Output.Add("using DevExpress.Persistent.Base;");
-            Output.Add("using Haka.Xaf.PermissionCodeGenerator;");
+            Output.Add("using Hakakou.Xaf.PermissionCodeGenerator;");
             Output.Add("");
             Output.Add("#pragma warning disable IDE0079 // Remove unnecessary suppression");
             Output.Add("#pragma warning disable IDE0059 // Unnecessary assignment of a value");
@@ -60,6 +76,11 @@ namespace Haka.Xaf.PermissionCodeGenerator
             Output.Add("}");
         }
 
+        /// <summary>
+        /// Generates a variable name from the role name.
+        /// </summary>
+        /// <param name="role">The role to generate a variable name for.</param>
+        /// <returns>A camelCase variable name derived from the role name.</returns>
         protected virtual string RoleVarFromRole(IPermissionPolicyRole role)
         {
             return char.ToLower(role.Name[0]) + role.Name.Substring(1);
