@@ -45,6 +45,9 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             actionApply.Execute += Action_Apply;
         }
 
+        /// <summary>
+        /// Called when [activated].
+        /// </summary>
         protected override void OnActivated()
         {
             base.OnActivated();
@@ -99,14 +102,14 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
         /// <param name="objectSpace">The object space to query navigation permissions from.</param>
         /// <param name="application">The XAF application instance containing the navigation model.</param>
         /// <returns>An enumerable of warning messages for invalid navigation item paths.</returns>
-        public static IEnumerable<string> CheckAllNavigationPermissions(IObjectSpace objectSpace, XafApplication application)
+        private static IEnumerable<string> CheckAllNavigationPermissions(IObjectSpace objectSpace, XafApplication application)
         {
             // https://supportcenter.devexpress.com/ticket/details/t1041984/from-module-updater-how-to-check-if-a-path-passed-to-addnavigationpermission-is-actually/
 
             var navigationItems = ((IModelApplicationNavigationItems)application.Model).NavigationItems;
 
             foreach (IPermissionPolicyNavigationPermissionObject navigationPermission in
-                    objectSpace.GetObjectsInt<IPermissionPolicyNavigationPermissionObject>())
+                    objectSpace.GetObjectsImplementing<IPermissionPolicyNavigationPermissionObject>())
             {
                 if (!navigationItems.AllItems.OfType<IModelNavigationItemPath>()
                       .Any(i => i.ItemPath == navigationPermission.ItemPath) &&
@@ -140,19 +143,6 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
 
             e.ShowViewParameters.CreatedView = view;
         }
-    }
-
-    /// <summary>
-    /// Interface for classes that can update permissions in an XAF application.
-    /// Implement this interface in your generated <c>UpdatePermissionsClass</c>.
-    /// </summary>
-    public interface IUpdatePermissions
-    {
-        /// <summary>
-        /// Updates all permissions using the provided object space.
-        /// </summary>
-        /// <param name="ObjectSpace">The object space to use for creating and updating permission objects.</param>
-        void UpdatePermissions(IObjectSpace ObjectSpace);
     }
 
     /// <summary>

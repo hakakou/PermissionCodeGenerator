@@ -33,7 +33,7 @@ namespace ExampleEF.Module.DatabaseUpdate
             }
 
             var defaultRole = ObjectSpace.FindRole<PermissionPolicyRole>("Default");
-            var adminRole = ObjectSpace.FindRole<PermissionPolicyRole>("Admin");
+            var adminRole = ObjectSpace.FindRole<PermissionPolicyRole>("Administrators");
 
             //string name = "MyName";
             //EntityObject1 theObject = ObjectSpace.FirstOrDefault<EntityObject1>(u => u.Name == name);

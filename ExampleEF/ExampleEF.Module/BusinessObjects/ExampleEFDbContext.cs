@@ -20,6 +20,7 @@ namespace ExampleEF.Module.BusinessObjects
         public DbSet<PermissionPolicyRole> Roles { get; set; }
         public DbSet<ExampleEF.Module.BusinessObjects.ApplicationUser> Users { get; set; }
         public DbSet<ExampleEF.Module.BusinessObjects.ApplicationUserLoginInfo> UserLoginsInfo { get; set; }
+        public DbSet<ExampleEF.Module.BusinessObjects.Product> Products { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

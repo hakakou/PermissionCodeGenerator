@@ -149,22 +149,24 @@ public partial class UpdatePermissionsClass
 }
 ```
 
-## API Reference
+## Extension Methods
 
-### Extension Methods
+In namespace `Hakakou.Xaf.PermissionCodeGenerator.Extensions`, the following extension methods are available for `IObjectSpace`:
 
 | Method | Description |
 |--------|-------------|
-| `EnsureRole<TRole>()` | Finds or creates a role with the specified name and settings |
-| `FindRole<TRole>()` | Finds a role by name |
-| `DeleteAllPermissions()` | Removes all permissions from a role |
-| `AddNavigationPermissionCheck()` | Adds navigation permission with validation |
-| `EnsureMemberPermission()` | Ensures a member permission exists |
+| `FindRole<TRole>()` | Finds a role by its name |
+| `EnsureRole<TRole>()` | Finds or creates a role with the specified name, permission policy, and administrative status |
+| `DeleteAllPermissions()` | Removes all type, navigation, and action permissions from a role |
+| `AddNavigationPermissionCheck()` | Adds a navigation permission to a role with validation against the application model |
+| `EnsureMemberPermission()` | Ensures a member permission exists for a type permission; returns existing or creates new |
+| `PurgeDeletedPermissionRecords()` | Purges soft-deleted permission records from the database |
 
 ## Requirements
 
-- DevExpress XAF 25.2 or later
-- .NET 8.0 or later
+- DevExpress XAF 20.1 or later. 
+- Targets both .NET Standard 2.0 and .NET 8.0 for broad compatibility
+- Supports also DevExpress XAF 25.2 and later (via .NET 8.0 target only)
 
 ## Contributing
 

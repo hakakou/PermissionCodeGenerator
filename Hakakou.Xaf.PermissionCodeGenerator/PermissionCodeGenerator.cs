@@ -11,7 +11,7 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
     /// Generates C# code that recreates XAF security permissions, roles, and related objects.
     /// The generated code can be used to migrate permissions between environments or maintain them in source control.
     /// </summary>
-    public class PermissionCodeGenerator
+    internal class PermissionCodeGenerator
     {
         /// <summary>
         /// Gets the output lines of generated C# code.
@@ -65,7 +65,7 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             Output.Add("IPermissionPolicyObjectPermissionsObject obj;");
             Output.Add("IPermissionPolicyMemberPermissionsObject mem;");
 
-            foreach (var role in os.GetObjectsInt<IPermissionPolicyRole>().OrderBy(q => q.Name))
+            foreach (var role in os.GetObjectsImplementing<IPermissionPolicyRole>().OrderBy(q => q.Name))
             {
                 BuildForRole(role);
             }
@@ -107,7 +107,7 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             Output.Add($@"var {rolevar} = os.EnsureRole<{roleType}> (""{role.Name}"", {roleSec}, {roleAdmin});");
             Output.Add($"{rolevar}.DeleteAllPermissions(os);");
 
-            foreach (var type in os.GetObjectsInt<IPermissionPolicyTypePermissionObject>()
+            foreach (var type in os.GetObjectsImplementing<IPermissionPolicyTypePermissionObject>()
                 .Where(q => q.TargetType != null)
                 .OrderBy(q => q.TargetType.Name)
                 .Where(q => q.Role == role))
@@ -215,7 +215,7 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             }
 
             // Navigation permissions
-            var navPermissions = os.GetObjectsInt<IPermissionPolicyNavigationPermissionObject>().Where(q => q.Role == role);
+            var navPermissions = os.GetObjectsImplementing<IPermissionPolicyNavigationPermissionObject>().Where(q => q.Role == role);
             if (navPermissions.Any())
             {
                 Output.Add("// Navigation permissions");
@@ -230,7 +230,7 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             }
 
             // Action permissions
-            var actionPermissions = os.GetObjectsInt<IPermissionPolicyActionPermissionObject>().Where(q => q.Role == role);
+            var actionPermissions = os.GetObjectsImplementing<IPermissionPolicyActionPermissionObject>().Where(q => q.Role == role);
             if (actionPermissions.Any())
             {
                 Output.Add("// Action permissions");

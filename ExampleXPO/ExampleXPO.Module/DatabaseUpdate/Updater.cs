@@ -11,6 +11,7 @@ using DevExpress.Persistent.BaseImpl.PermissionPolicy;
 using DevExpress.Xpo;
 using ExampleXPO.Module.BusinessObjects;
 using Microsoft.Extensions.DependencyInjection;
+using Hakakou.Xaf.PermissionCodeGenerator;
 
 namespace ExampleXPO.Module.DatabaseUpdate
 {
@@ -24,6 +25,18 @@ namespace ExampleXPO.Module.DatabaseUpdate
         public override void UpdateDatabaseAfterUpdateSchema()
         {
             base.UpdateDatabaseAfterUpdateSchema();
+
+#if DEBUG
+            // In Release mode, always update permissions. In Debug, only for a new install.
+            if (!ObjectSpace.GetObjectsQuery<PermissionPolicyRole>().Any())
+#endif
+            {
+                new UpdatePermissionsClass().UpdatePermissions(ObjectSpace);
+            }
+
+            var defaultRole = ObjectSpace.FindRole<PermissionPolicyRole>("Default");
+            var adminRole = ObjectSpace.FindRole<PermissionPolicyRole>("Administrators");
+
             //string name = "MyName";
             //DomainObject1 theObject = ObjectSpace.FirstOrDefault<DomainObject1>(u => u.Name == name);
             //if(theObject == null) {
@@ -36,10 +49,10 @@ namespace ExampleXPO.Module.DatabaseUpdate
             // https://docs.devexpress.com/eXpressAppFramework/119064/data-security-and-safety/security-system/authentication
 #if !RELEASE
             // If a role doesn't exist in the database, create this role
-            var defaultRole = CreateDefaultRole();
-            var adminRole = CreateAdminRole();
+            //var defaultRole = CreateDefaultRole();
+            //var adminRole = CreateAdminRole();
 
-            ObjectSpace.CommitChanges(); //This line persists created object(s).
+            // ObjectSpace.CommitChanges(); //This line persists created object(s).
 
             UserManager userManager = ObjectSpace.ServiceProvider.GetRequiredService<UserManager>();
 

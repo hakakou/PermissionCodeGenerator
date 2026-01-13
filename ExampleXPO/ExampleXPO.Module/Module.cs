@@ -31,7 +31,7 @@ namespace ExampleXPO.Module
             RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.Security.SecurityModule));
             RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.ConditionalAppearance.ConditionalAppearanceModule));
             RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.Validation.ValidationModule));
-            RequiredModuleTypes.Add(typeof(Hakakou.Xaf.PermissionCodeGenerator.PermissionCodeGeneratorModule));
+            RequiredModuleTypes.Add(typeof(PermissionCodeGeneratorModule));
         }
         public override IEnumerable<ModuleUpdater> GetModuleUpdaters(IObjectSpace objectSpace, Version versionFromDB)
         {

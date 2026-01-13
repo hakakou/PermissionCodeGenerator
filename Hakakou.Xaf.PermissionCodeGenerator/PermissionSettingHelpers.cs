@@ -20,60 +20,17 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
         /// <param name="os">The object space used to delete the permission objects.</param>
         public static void DeleteAllPermissions(this IPermissionPolicyRole role, IObjectSpace os)
         {
-            foreach (var obj in os.GetObjectsInt<IPermissionPolicyTypePermissionObject>()
+            foreach (var obj in os.GetObjectsImplementing<IPermissionPolicyTypePermissionObject>()
                 .Where(q => q.Role == role).ToList())
                 os.Delete(obj);
 
-            foreach (var obj in os.GetObjectsInt<IPermissionPolicyNavigationPermissionObject>()
+            foreach (var obj in os.GetObjectsImplementing<IPermissionPolicyNavigationPermissionObject>()
                 .Where(q => q.Role == role).ToList())
                 os.Delete(obj);
 
-            foreach (var obj in os.GetObjectsInt<IPermissionPolicyActionPermissionObject>()
+            foreach (var obj in os.GetObjectsImplementing<IPermissionPolicyActionPermissionObject>()
                 .Where(q => q.Role == role).ToList())
                 os.Delete(obj);
-        }
-
-        /// <summary>
-        /// Generates a summary string for object permissions, showing the criteria and permission states.
-        /// </summary>
-        /// <param name="p">The object permission to summarize.</param>
-        /// <returns>A string representation of the permission (e.g., "criteria (R/W/D)").</returns>
-        public static string ObjectPermissionsSummary(this IPermissionPolicyObjectPermissionsObject p)
-        {
-            var str = p.Criteria;
-            List<string> d = new List<string>();
-            if (p.ReadState == SecurityPermissionState.Allow) d.Add("R");
-            if (p.ReadState == SecurityPermissionState.Deny) d.Add("R-");
-            if (p.WriteState == SecurityPermissionState.Allow) d.Add("W");
-            if (p.WriteState == SecurityPermissionState.Deny) d.Add("W-");
-            if (p.DeleteState == SecurityPermissionState.Allow) d.Add("D");
-            if (p.DeleteState == SecurityPermissionState.Deny) d.Add("D-");
-            if (p.NavigateState == SecurityPermissionState.Allow) d.Add("N");
-            if (p.NavigateState == SecurityPermissionState.Deny) d.Add("N-");
-            if (d.Any())
-                str += " (" + string.Join("/", d) + ")";
-            return str;
-        }
-
-        /// <summary>
-        /// Generates a summary string for member permissions, showing the members, criteria, and permission states.
-        /// </summary>
-        /// <param name="p">The member permission to summarize.</param>
-        /// <returns>A string representation of the permission (e.g., "MemberName when [criteria] (R/W)").</returns>
-        public static string MemberPermissionsSummary(this IPermissionPolicyMemberPermissionsObject p)
-        {
-            var str = p.Members;
-            if (p.Criteria != null)
-                str += " when " + p.Criteria + "]";
-
-            List<string> d = new List<string>();
-            if (p.ReadState == SecurityPermissionState.Allow) d.Add("R");
-            if (p.ReadState == SecurityPermissionState.Deny) d.Add("R-");
-            if (p.WriteState == SecurityPermissionState.Allow) d.Add("W");
-            if (p.WriteState == SecurityPermissionState.Deny) d.Add("W-");
-            if (d.Any())
-                str += " (" + string.Join("/", d) + ")";
-            return str;
         }
 
         /// <summary>
@@ -176,6 +133,13 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             }
         }
 
+
+        /// <summary>
+        /// Purges soft-deleted permission records from the database by removing rows where GCRecord is set.
+        /// This cleans up XAF's garbage-collected permission-related tables.
+        /// </summary>
+        /// <param name="executeNonQuery">A delegate to execute SQL DELETE statements against the database.</param>
+        /// <param name="schemaPrefix">Optional database schema prefix (e.g., "dbo"). If null or empty, tables are referenced without a schema prefix.</param>
         public static void PurgeDeletedPermissionRecords(Action<string> executeNonQuery,
             string schemaPrefix = null)
         {
@@ -197,6 +161,45 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
                 var sql = $"DELETE FROM {fullTableName} WHERE GCRecord = '1'";
                 executeNonQuery(sql);
             }
+        }
+
+        /// <summary>
+        /// Retrieves all objects implementing the specified interface from the object space.
+        /// Handles cases where multiple implementations exist by selecting the most derived types.
+        /// </summary>
+        /// <typeparam name="T">The interface type to search for implementations.</typeparam>
+        /// <param name="os">The object space to query.</param>
+        /// <returns>An enumerable of all objects implementing the specified interface.</returns>
+        internal static IEnumerable<T> GetObjectsImplementing<T>(this IObjectSpace os)
+        {
+            foreach (var imp in FindImplementations<T>(os))
+            {
+                foreach (var item in os.GetObjects(imp))
+                    yield return (T)item;
+            }
+        }
+
+        private static IList<Type> FindImplementations<I>(IObjectSpace os)
+        {
+            var found = os.TypesInfo.PersistentTypes.Where(q => !q.IsAbstract && q.Implements<I>()).ToList();
+
+            if (found.Count == 1)
+                return new List<Type>() { found[0].Type };
+            else if (found.Count == 0)
+                return new List<Type>();
+
+            bool doneAny = true;
+            while (doneAny && found.Count > 1)
+            {
+                doneAny = false;
+                foreach (var item in found.ToArray())
+                {
+                    if (found.RemoveAll(q => q != item && item.IsAssignableFrom(q)) > 0)
+                        doneAny = true;
+                }
+            }
+
+            return found.Select(q => q.Type).ToList();
         }
 
     }
