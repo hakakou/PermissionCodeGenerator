@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+		<PackageId>Hakakou.Xaf.PermissionCodeGenerator</PackageId>
+		<Version>1.35.0</Version>
+		<PackageSuffix Condition="'$(PackageSuffix)' == ''"></PackageSuffix>
+		<PackageId>$(PackageId)$(PackageSuffix)</PackageId>
+		<PackageVersion>$(Version)</PackageVersion>
+
+		<Copyright>Copyright © Harry Kakoulidis 2025-26</Copyright>
+		<Authors>Harry Kakoulidis</Authors>
+		<Description>Generates C# code for code-first DevExpress XAF security permissions, roles, and related objects making it easy to migrate permissions between environments and maintain them in source control.</Description>
+		<Product>Hakakou.Xaf.PermissionCodeGenerator v$(Version)</Product>
+
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/hakakou/PermissionCodeGenerator</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/hakakou/PermissionCodeGenerator</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>devexpress;xaf;security;permissions;roles;xpo;ef-core;blazor;winforms;blazor</PackageTags>
+		<PackageReadmeFile>Readme.md</PackageReadmeFile>
+		<PackageIcon>icon.png</PackageIcon>
+		<PackageReleaseNotes>See https://github.com/hakakou/PermissionCodeGenerator/releases for release notes.</PackageReleaseNotes>
+
+		<DxVersion Condition="'$(DxVersion)' == ''">25.1.3</DxVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\Readme.md" Pack="true" PackagePath="\" />
+		<None Include="..\icon.png" Pack="true" PackagePath="\" />
+		<None Include="Hakakou.Xaf.PermissionCodeGenerator.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="DevExpress.ExpressApp.Security" Version="$(DxVersion)" />
+	</ItemGroup>
+</Project>

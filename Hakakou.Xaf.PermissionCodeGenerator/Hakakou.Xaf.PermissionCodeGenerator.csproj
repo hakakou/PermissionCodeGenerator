@@ -1,15 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+		<TargetFrameworks>net8.0</TargetFrameworks>
 		<PackageId>Hakakou.Xaf.PermissionCodeGenerator</PackageId>
-		<Version>1.31.0</Version>
+		<Version>1.35.0</Version>
+		<PackageSuffix Condition="'$(PackageSuffix)' == ''"></PackageSuffix>
+		<PackageId>$(PackageId)$(PackageSuffix)</PackageId>
+		<PackageVersion>$(Version)</PackageVersion>
+
 		<Copyright>Copyright © Harry Kakoulidis 2025-26</Copyright>
 		<Authors>Harry Kakoulidis</Authors>
 		<Description>Generates C# code for code-first DevExpress XAF security permissions, roles, and related objects making it easy to migrate permissions between environments and maintain them in source control.</Description>
 		<Product>Hakakou.Xaf.PermissionCodeGenerator v$(Version)</Product>
-		<PackageVersion>$(Version)</PackageVersion>
 
-		<!-- Package metadata -->
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/hakakou/PermissionCodeGenerator</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/hakakou/PermissionCodeGenerator</RepositoryUrl>
@@ -19,26 +21,16 @@
 		<PackageIcon>icon.png</PackageIcon>
 		<PackageReleaseNotes>See https://github.com/hakakou/PermissionCodeGenerator/releases for release notes.</PackageReleaseNotes>
 
-		<!-- Additional package settings -->
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<IncludeSymbols>true</IncludeSymbols>
-		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<DxVersion Condition="'$(DxVersion)' == ''">25.2.3</DxVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<None Include="..\Readme.md" Pack="true" PackagePath="\" />
 		<None Include="..\icon.png" Pack="true" PackagePath="\" />
+		<None Include="Hakakou.Xaf.PermissionCodeGenerator.NetStandard.csproj" />
 	</ItemGroup>
 
-	<!-- DevExpress package for .NET Standard 2.0 (supports versions 20.1.3 up to but not including 25.2) -->
-	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-		<PackageReference Include="DevExpress.ExpressApp.Security" Version="[20.1.3,25.2)" />
-	</ItemGroup>
-
-	<!-- DevExpress package for .NET 8.0 (supports versions 25.2 and above, which require .NET 8+) -->
-	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-		<PackageReference Include="DevExpress.ExpressApp.Security" Version="[25.2.*,)" />
+	<ItemGroup>
+		<PackageReference Include="DevExpress.ExpressApp.Security" Version="$(DxVersion)" />
 	</ItemGroup>
 </Project>
