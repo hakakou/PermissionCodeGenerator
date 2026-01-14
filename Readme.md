@@ -1,6 +1,6 @@
 # PermissionCodeGenerator for DevExpress ExpressApp Applications
 
-[![NuGet](https://img.shields.io/nuget/v/Hakakou.Xaf.PermissionCodeGenerator.svg)](https://www.nuget.org/packages/Hakakou.Xaf.PermissionCodeGenerator)
+[![NuGet](https://img.shields.io/nuget/v/Hakakou.Xaf.PermissionCodeGenerator-dx25-2.svg)](https://www.nuget.org/packages/Hakakou.Xaf.PermissionCodeGenerator-dx25-2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 This is a XAF Framework module that generates C# code from your security permissions, roles, and related objects. This enables a **code-first approach** to managing XAF security, making it easy to migrate permissions between environments and maintain them in source control.
@@ -217,6 +217,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Links
 
-- [NuGet Package](https://www.nuget.org/packages/Hakakou.Xaf.PermissionCodeGenerator)
+- [NuGet Package](https://www.nuget.org/packages/Hakakou.Xaf.PermissionCodeGenerator-dx25-2)
 - [GitHub Repository](https://github.com/hakakou/PermissionCodeGenerator)
 - [Report Issues](https://github.com/hakakou/PermissionCodeGenerator/issues)
