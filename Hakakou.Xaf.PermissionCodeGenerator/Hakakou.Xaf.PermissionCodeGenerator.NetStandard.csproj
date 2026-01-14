@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
 		<PackageId>Hakakou.Xaf.PermissionCodeGenerator</PackageId>
-		<Version>1.35.0</Version>
+		<Version>1.36.0</Version>
 		<PackageSuffix Condition="'$(PackageSuffix)' == ''"></PackageSuffix>
 		<PackageId>$(PackageId)$(PackageSuffix)</PackageId>
 		<PackageVersion>$(Version)</PackageVersion>
@@ -22,6 +22,7 @@
 		<PackageReleaseNotes>See https://github.com/hakakou/PermissionCodeGenerator/releases for release notes.</PackageReleaseNotes>
 
 		<DxVersion Condition="'$(DxVersion)' == ''">25.1.3</DxVersion>
+		<NoWarn>NU1701</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
