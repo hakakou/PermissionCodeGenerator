@@ -183,12 +183,6 @@ In namespace `Hakakou.Xaf.PermissionCodeGenerator.Extensions`, the following ext
 | `EnsureMemberPermission()`        | Ensures a member permission exists for a type permission; returns existing or creates new     |
 | `PurgeDeletedPermissionRecords()` | Purges soft-deleted permission records from the database                                      |
 
-## Requirements
-
-- DevExpress XAF 20.1 or later. 
-- Targets both .NET Standard 2.0 and .NET 8.0 for broad compatibility
-- Supports also DevExpress XAF 25.2 and later (via .NET 8.0 target only)
-
 ## Examples
 
 You can find two example Blazor projects in the repository: `ExampleEF.Blazor.Server` and `ExampleXPO.Blazor.Server`, demonstrating the usage of the PermissionCodeGenerator module with Entity Framework Core and XPO respectively. 
