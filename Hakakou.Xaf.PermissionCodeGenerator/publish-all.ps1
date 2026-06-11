@@ -71,7 +71,7 @@ function Build-Pack-Publish {
 
 $buildMatrix = @(
     # net8.0 build
-    @{ ProjectPath = ".\Hakakou.Xaf.PermissionCodeGenerator.csproj";           DxVersion = "25.2.3" },
+    @{ ProjectPath = ".\Hakakou.Xaf.PermissionCodeGenerator.csproj";           DxVersion = "25.2.8" },
     # net8.0 & netstandard2.0 multi-targeted build
     @{ ProjectPath = ".\Hakakou.Xaf.PermissionCodeGenerator.NetStandard.csproj"; DxVersion = "25.1.3" },
     @{ ProjectPath = ".\Hakakou.Xaf.PermissionCodeGenerator.NetStandard.csproj"; DxVersion = "24.2.3" },

@@ -31,6 +31,8 @@ namespace Hakakou.Xaf.PermissionCodeGenerator
             foreach (var obj in os.GetObjectsImplementing<IPermissionPolicyActionPermissionObject>()
                 .Where(q => q.Role == role).ToList())
                 os.Delete(obj);
+
+            os.CommitChanges();
         }
 
         /// <summary>

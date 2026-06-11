@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
 		<PackageId>Hakakou.Xaf.PermissionCodeGenerator</PackageId>
-		<Version>1.36.0</Version>
+		<Version>1.38.0</Version>
 		<PackageSuffix Condition="'$(PackageSuffix)' == ''"></PackageSuffix>
 		<PackageId>$(PackageId)$(PackageSuffix)</PackageId>
 		<PackageVersion>$(Version)</PackageVersion>

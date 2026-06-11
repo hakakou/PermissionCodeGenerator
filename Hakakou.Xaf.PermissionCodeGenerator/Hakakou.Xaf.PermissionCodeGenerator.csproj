@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>net8.0</TargetFrameworks>
 		<PackageId>Hakakou.Xaf.PermissionCodeGenerator</PackageId>
-		<Version>1.36.0</Version>
+		<Version>1.38.0</Version>
 		<PackageSuffix Condition="'$(PackageSuffix)' == ''"></PackageSuffix>
 		<PackageId>$(PackageId)$(PackageSuffix)</PackageId>
 		<PackageVersion>$(Version)</PackageVersion>
@@ -21,14 +21,14 @@
 		<PackageIcon>icon.png</PackageIcon>
 		<PackageReleaseNotes>See https://github.com/hakakou/PermissionCodeGenerator/releases for release notes.</PackageReleaseNotes>
 
-		<DxVersion Condition="'$(DxVersion)' == ''">25.2.3</DxVersion>
+		<DxVersion Condition="'$(DxVersion)' == ''">25.2.8</DxVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<None Include="..\Readme.md" Pack="true" PackagePath="\" />
 		<None Include="..\icon.png" Pack="true" PackagePath="\" />
 		<None Include="Hakakou.Xaf.PermissionCodeGenerator.NetStandard.csproj" />
-	</ItemGroup>
+  </ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="DevExpress.ExpressApp.Security" Version="$(DxVersion)" />
