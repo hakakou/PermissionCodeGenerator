@@ -27,6 +27,11 @@ You are developing an XAF application and you want to be able to define roles an
 
 Install the NuGet package that matches your DevExpress XAF version:
 
+**For DevExpress 26.1.x:**
+```shell
+dotnet add package Hakakou.Xaf.PermissionCodeGenerator-dx26-1
+```
+
 **For DevExpress 25.2.x:**
 ```shell
 dotnet add package Hakakou.Xaf.PermissionCodeGenerator-dx25-2
